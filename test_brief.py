@@ -41,3 +41,16 @@ class BriefTests(unittest.TestCase):
 
     def test_dark_day_has_no_peak(self):
         self.assertNotIn("Strongest", self.report([Estimate(r.start, 0) for r in self.rows]))
+
+    def test_flags_and_non_numbers_are_not_readings(self):
+        for value in (True, False, None, "0", [], {}):
+            rows = [Estimate(self.rows[0].start, value), *self.rows[1:]]
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "Invalid energy"):
+                self.report(rows)
+
+    def test_duplicate_flag_is_not_an_identical_reading(self):
+        for value in (True, False):
+            rows = [Estimate(self.rows[0].start, int(value)), *self.rows[1:]]
+            self.assertIn("kWh", self.report(rows))
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                self.report(rows + [Estimate(self.rows[0].start, value)])

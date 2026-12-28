@@ -31,6 +31,9 @@ def summarise(day, zone, estimates):
         start = row.start.astimezone(UTC)
         if start not in expected:
             raise ValueError("Unexpected date or interval")
+        # JSON true and false are flags, even though Python treats bool as an int.
+        if isinstance(row.kwh, bool) or not isinstance(row.kwh, (float, int)):
+            raise ValueError("Invalid energy estimate")
         if not isfinite(row.kwh) or row.kwh < 0:
             raise ValueError("Invalid energy estimate")
         if start in slots and slots[start] != row.kwh:
